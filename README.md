@@ -34,10 +34,9 @@ You will need the following things properly installed on your computer.
 
 ## Local development
 
-- Clone this repository `git clone https://github.com/NYCPlanning/labs-bbl-list-generator.git`
+- Clone this repository `git clone https://github.com/NYCPlanning/labs-tax-lot-selector.git`
 - Navigate to the project directory and start a local webserver
-  - **Python 2** `cd labs-bbl-list-generator && python -m SimpleHTTPServer 8000`
-  - **Python 3** `cd labs-bbl-list-generator && python -m http.server 8000`
+  - `cd labs-tax-lot-selector && python3 -m http.server 8000`
 - Open the site in your browser at `http://localhost:8000`
 
 ## Architecture
@@ -50,14 +49,8 @@ Deploy with dokku:
 Create git remote `dokku` if you haven't already `git remote add dokku dokku@{domain}:lotselector`.
 Push `master` `git push dokku master`
 
-## MapPLUTO Block Labels
-`mappluto_block_centroids` dataset was created to handle labels for the blocks.  This is a bit involved as it's a complex query and carto may timeout, so we had to run the code below by borough, save each result as a new dataset, and `UNION ALL` them together into a new block_centroids dataset.  Query for posterity/maintenance:
-```
-SELECT ST_Centroid(ST_Union(the_geom)) as the_geom, block, borocode FROM planninglabs.mappluto
-WHERE borocode = '1'
-GROUP BY block, borocode
-```
-The above technique ran into issues with invalid geometries in Queens.  We have requested that this block centroids dataset be a routine product of the MapPLUTO workflow, but until then, you may need to use `ST_MakeValid()` when using the above SQL to manually build the centroids table.
+## Block Labels
+This repo is using `dof_dtm_block_centroids`. Centroids are calculated via an Esri tool as part of our ETL pipeline, which eventually publishes the dataset to Digital Ocean.
 
 ## Contact us
 
